@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Build Interactive Demo</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --gcp-blue: #4285F4;
+            --gcp-red: #EA4335;
+            --gcp-yellow: #FBBC05;
+            --gcp-green: #34A853;
+            --gcp-purple: #9C27B0;
+            --gcp-dark: #202124;
+            --gcp-light: #FFFFFF;
+            --gcp-gray: #F8F9FA;
+            --primary-color: #4285F4;
+            --secondary-color: #EA4335;
+            --accent-color: #34A853;
+            --warning-color: #FBBC05;
+            --info-color: #9C27B0;
+            --dark-color: #202124;
+            --light-color: #F8F9FA;
+        }
+
+        body {
+            font-family: 'Google Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4285F4 0%, #9C27B0 100%);
+            min-height: 100vh;
+            margin: 0;
+            color: var(--gcp-dark);
+        }
+
+        .demo-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .demo-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .demo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            border: none;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .code-editor {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            border: 1px solid #ccc;
+            min-height: 200px;
+        }
+
+        .btn-gcp {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-gcp:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .btn-outline-gcp {
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            background: transparent;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-gcp:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .feature-card {
+            background: var(--gcp-gray);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--gcp-dark);
+        }
+
+        .feature-description {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .interactive-section {
+            background: var(--gcp-gray);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .tab-content {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .build-flow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 20px 0;
+            padding: 20px;
+            background: linear-gradient(90deg, #4285F4, #34A853);
+            border-radius: 10px;
+            color: white;
+        }
+
+        .flow-step {
+            text-align: center;
+            flex: 1;
+        }
+
+        .flow-arrow {
+            font-size: 2rem;
+            margin: 0 10px;
+        }
+
+        .build-card,
+        .trigger-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .build-step {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 10px;
+            margin: 5px 0;
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .performance-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .perf-metric-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .perf-metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .perf-metric-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .execution-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: var(--gcp-gray);
+            border-radius: 6px;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: var(--gcp-dark);
+        }
+
+        .stat-value {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .code-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .input-group-custom {
+            margin-bottom: 15px;
+        }
+
+        .input-group-custom label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--gcp-dark);
+        }
+
+        .input-group-custom input,
+        .input-group-custom select,
+        .input-group-custom textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .input-group-custom textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .badge-custom {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin: 2px;
+        }
+
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-failure {
+            background: #dc3545;
+            color: white;
+        }
+
+        .badge-running {
+            background: #ffc107;
+            color: black;
+        }
+
+        .badge-queued {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .badge-cancelled {
+            background: #6c757d;
+            color: white;
+        }
+
+        .build-progress {
+            background: var(--gcp-gray);
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            transition: width 0.5s ease;
+        }
+
+        .log-entry {
+            background: #f8f9fa;
+            border-radius: 4px;
+            padding: 8px 12px;
+            margin: 2px 0;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            border-left: 3px solid var(--info-color);
+        }
+
+        .log-timestamp {
+            color: #666;
+            margin-right: 10px;
+        }
+
+        .log-level-info {
+            color: var(--primary-color);
+        }
+
+        .log-level-error {
+            color: var(--secondary-color);
+        }
+
+        .log-level-success {
+            color: var(--accent-color);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('overview');
+            const [builds, setBuilds] = useState([
+                {
+                    id: 'build-12345',
+                    status: 'success',
+                    trigger: 'push-main',
+                    branch: 'main',
+                    commit: 'a1b2c3d',
+                    started: '2024-01-15T14:30:00Z',
+                    duration: '2m 34s',
+                    steps: 4,
+                    progress: 100
+                },
+                {
+                    id: 'build-12346',
+                    status: 'running',
+                    trigger: 'pull-request',
+                    branch: 'feature/new-ui',
+                    commit: 'e4f5g6h',
+                    started: '2024-01-15T14:45:00Z',
+                    duration: '1m 12s',
+                    steps: 4,
+                    progress: 75
+                },
+                {
+                    id: 'build-12347',
+                    status: 'failure',
+                    trigger: 'manual',
+                    branch: 'main',
+                    commit: 'i7j8k9l',
+                    started: '2024-01-15T14:20:00Z',
+                    duration: '45s',
+                    steps: 2,
+                    progress: 100
+                },
+                {
+                    id: 'build-12348',
+                    status: 'queued',
+                    trigger: 'push-main',
+                    branch: 'main',
+                    commit: 'm0n1o2p',
+                    started: null,
+                    duration: null,
+                    steps: 4,
+                    progress: 0
+                }
+            ]);
+            const [triggers, setTriggers] = useState([
+                {
+                    id: 'push-main',
+                    name: 'Push to Main',
+                    type: 'push',
+                    branch: 'main',
+                    repository: 'my-app',
+                    enabled: true,
+                    builds: 45
+                },
+                {
+                    id: 'pull-request',
+                    name: 'Pull Request',
+                    type: 'pull_request',
+                    branch: '.*',
+                    repository: 'my-app',
+                    enabled: true,
+                    builds: 23
+                },
+                {
+                    id: 'tag-release',
+                    name: 'Release Tag',
+                    type: 'tag',
+                    branch: 'v*.*.*',
+                    repository: 'my-app',
+                    enabled: false,
+                    builds: 12
+                }
+            ]);
+            const [buildConfig, setBuildConfig] = useState(`steps:
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['build', '-t', 'gcr.io/$PROJECT_ID/my-app', '.']
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['push', 'gcr.io/$PROJECT_ID/my-app']
+- name: 'gcr.io/cloud-builders/gcloud'
+  args: ['run', 'deploy', 'my-service', '--image', 'gcr.io/$PROJECT_ID/my-app', '--region', 'us-central1', '--platform', 'managed']
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'`);
+            const [buildLogs, setBuildLogs] = useState([
+                { timestamp: '14:30:05', level: 'info', message: 'Starting build...' },
+                { timestamp: '14:30:08', level: 'info', message: 'Cloning repository...' },
+                { timestamp: '14:30:12', level: 'success', message: 'Repository cloned successfully' },
+                { timestamp: '14:30:15', level: 'info', message: 'Running Docker build...' },
+                { timestamp: '14:31:45', level: 'success', message: 'Docker image built successfully' },
+                { timestamp: '14:31:48', level: 'info', message: 'Pushing image to Container Registry...' },
+                { timestamp: '14:32:15', level: 'success', message: 'Image pushed successfully' },
+                { timestamp: '14:32:18', level: 'info', message: 'Deploying to Cloud Run...' },
+                { timestamp: '14:32:45', level: 'success', message: 'Deployment completed successfully' }
+            ]);
+            const [newTrigger, setNewTrigger] = useState({
+                name: '',
+                type: 'push',
+                branch: 'main',
+                repository: 'my-app'
+            });
+            const [selectedBuild, setSelectedBuild] = useState('build-12345');
+            const [projectState, setProjectState] = useState({
+                projectId: 'my-build-project',
+                region: 'us-central1',
+                network: 'default'
+            });
+            const [performance, setPerformance] = useState({
+                totalBuilds: 1247,
+                successRate: 94.2,
+                avgBuildTime: '3m 45s',
+                activeBuilds: 3,
+                cost: 67.89
+            });
+            const [codeOutput, setCodeOutput] = useState('');
+            const [isExecuting, setIsExecuting] = useState(false);
+
+            const executeCode = async (code) => {
+                setIsExecuting(true);
+                setCodeOutput('Executing code...\n');
+
+                // Simulate code execution
+                setTimeout(() => {
+                    setCodeOutput(prev => prev + 'Code executed successfully!\n' +
+                        '✓ Build configuration validated\n' +
+                        '✓ Build trigger created\n' +
+                        '✓ Build started successfully\n' +
+                        '✓ Build completed with status: SUCCESS\n');
+                    setIsExecuting(false);
+                }, 2000);
+            };
+
+            const createTrigger = () => {
+                if (newTrigger.name) {
+                    const trigger = {
+                        id: newTrigger.name.toLowerCase().replace(/\s+/g, '-'),
+                        name: newTrigger.name,
+                        type: newTrigger.type,
+                        branch: newTrigger.branch,
+                        repository: newTrigger.repository,
+                        enabled: true,
+                        builds: 0
+                    };
+                    setTriggers([...triggers, trigger]);
+                    setNewTrigger({
+                        name: '',
+                        type: 'push',
+                        branch: 'main',
+                        repository: 'my-app'
+                    });
+                    setCodeOutput('Build trigger created successfully!');
+                }
+            };
+
+            const runBuild = () => {
+                const newBuild = {
+                    id: `build-${Date.now()}`,
+                    status: 'running',
+                    trigger: 'manual',
+                    branch: 'main',
+                    commit: 'manual-build',
+                    started: new Date().toISOString(),
+                    duration: '0s',
+                    steps: 4,
+                    progress: 0
+                };
+                setBuilds([newBuild, ...builds]);
+                setSelectedBuild(newBuild.id);
+                setCodeOutput('Build started successfully!');
+            };
+
+            const cancelBuild = (buildId) => {
+                setBuilds(builds.map(build =>
+                    build.id === buildId ? { ...build, status: 'cancelled', progress: 100 } : build
+                ));
+                setCodeOutput('Build cancelled!');
+            };
+
+            const getStatusBadge = (status) => {
+                const classes = {
+                    'success': 'badge-success',
+                    'failure': 'badge-failure',
+                    'running': 'badge-running',
+                    'queued': 'badge-queued',
+                    'cancelled': 'badge-cancelled'
+                };
+                return classes[status] || 'badge-secondary';
+            };
+
+            const getLogLevelClass = (level) => {
+                const classes = {
+                    'info': 'log-level-info',
+                    'error': 'log-level-error',
+                    'success': 'log-level-success'
+                };
+                return classes[level] || 'log-level-info';
+            };
+
+            return (
+                <div className="demo-container">
+                    {/* Header */}
+                    <div className="header">
+                        <h1><i className="fas fa-cogs"></i> Cloud Build</h1>
+                        <p>Continuous integration and delivery platform</p>
+                    </div>
+
+                    {/* Navigation Tabs */}
+                    <ul className="nav nav-tabs justify-content-center mb-4">
+                        <li className="nav-item">
+                            <button className={`nav-link ${activeTab === 'overview' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('overview')}>
+                                <i className="fas fa-info-circle"></i> Overview
+                            </button>
+                        </li>
+                        <li className="nav-item">
+                            <button className={`nav-link ${activeTab === 'builds' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('builds')}>
+                                <i className="fas fa-play-circle"></i> Builds
+                            </button>
+                        </li>
+                        <li className="nav-item">
+                            <button className={`nav-link ${activeTab === 'triggers' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('triggers')}>
+                                <i className="fas fa-bolt"></i> Triggers
+                            </button>
+                        </li>
+                        <li className="nav-item">
+                            <button className={`nav-link ${activeTab === 'config' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('config')}>
+                                <i className="fas fa-file-code"></i> Configuration
+                            </button>
+                        </li>
+                        <li className="nav-item">
+                            <button className={`nav-link ${activeTab === 'logs' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('logs')}>
+                                <i className="fas fa-terminal"></i> Logs
+                            </button>
+                        </li>
+                        <li className="nav-item">
+                            <button className={`nav-link ${activeTab === 'code' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('code')}>
+                                <i className="fas fa-code"></i> Code Editor
+                            </button>
+                        </li>
+                        <li className="nav-item">
+                            <button className={`nav-link ${activeTab === 'performance' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('performance')}>
+                                <i className="fas fa-tachometer-alt"></i> Performance
+                            </button>
+                        </li>
+                    </ul>
+
+                    {/* Tab Content */}
+                    <div className="tab-content">
+                        {/* Overview Tab */}
+                        {activeTab === 'overview' && (
+                            <div>
+                                <div className="feature-grid">
+                                    <div className="feature-card">
+                                        <div className="feature-icon">
+                                            <i className="fas fa-infinity"></i>
+                                        </div>
+                                        <div className="feature-title">Serverless CI/CD</div>
+                                        <div className="feature-description">
+                                            Fully managed build service that scales automatically with your needs.
+                                        </div>
+                                    </div>
+                                    <div className="feature-card">
+                                        <div className="feature-icon">
+                                            <i className="fas fa-code-branch"></i>
+                                        </div>
+                                        <div className="feature-title">Git Integration</div>
+                                        <div className="feature-description">
+                                            Native integration with GitHub, GitLab, and Cloud Source Repositories.
+                                        </div>
+                                    </div>
+                                    <div className="feature-card">
+                                        <div className="feature-icon">
+                                            <i className="fas fa-puzzle-piece"></i>
+                                        </div>
+                                        <div className="feature-title">Custom Build Steps</div>
+                                        <div className="feature-description">
+                                            Use pre-built or custom Docker images to create flexible build pipelines.
+                                        </div>
+                                    </div>
+                                    <div className="feature-card">
+                                        <div className="feature-icon">
+                                            <i className="fas fa-shield-alt"></i>
+                                        </div>
+                                        <div className="feature-title">Security & Compliance</div>
+                                        <div className="feature-description">
+                                            Secure builds with VPC Service Controls and binary authorization.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="build-flow">
+                                    <div className="flow-step">
+                                        <i className="fas fa-code"></i>
+                                        <div>Source</div>
+                                        <small>Push code changes</small>
+                                    </div>
+                                    <div className="flow-arrow">→</div>
+                                    <div className="flow-step">
+                                        <i className="fas fa-bolt"></i>
+                                        <div>Trigger</div>
+                                        <small>Build activation</small>
+                                    </div>
+                                    <div className="flow-arrow">→</div>
+                                    <div className="flow-step">
+                                        <i className="fas fa-cogs"></i>
+                                        <div>Build</div>
+                                        <small>Execute pipeline</small>
+                                    </div>
+                                    <div className="flow-arrow">→</div>
+                                    <div className="flow-step">
+                                        <i className="fas fa-rocket"></i>
+                                        <div>Deploy</div>
+                                        <small>Release application</small>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Builds Tab */}
+                        {activeTab === 'builds' && (
+                            <div>
+                                <div className="d-flex justify-content-between align-items-center mb-4">
+                                    <h3>Build History</h3>
+                                    <button className="btn btn-gcp" onClick={runBuild}>
+                                        <i className="fas fa-play"></i> Run Build
+                                    </button>
+                                </div>
+
+                                <div className="row">
+                                    {builds.map(build => (
+                                        <div key={build.id} className="col-md-6 mb-3">
+                                            <div className="build-card">
+                                                <div className="d-flex justify-content-between align-items-start mb-2">
+                                                    <h6>{build.id}</h6>
+                                                    <span className={`badge ${getStatusBadge(build.status)}`}>
+                                                        {build.status.toUpperCase()}
+                                                    </span>
+                                                </div>
+                                                <p className="text-muted mb-2">
+                                                    <i className="fas fa-code-branch"></i> {build.branch} •
+                                                    <i className="fas fa-code-commit"></i> {build.commit}
+                                                </p>
+                                                <div className="mb-2">
+                                                    <small>
+                                                        Trigger: {build.trigger} •
+                                                        Steps: {build.steps} •
+                                                        {build.duration && `Duration: ${build.duration}`}
+                                                    </small>
+                                                </div>
+                                                {build.status === 'running' && (
+                                                    <div className="build-progress">
+                                                        <div className="progress-fill" style={{ width: `${build.progress}%` }}></div>
+                                                    </div>
+                                                )}
+                                                <div className="mt-3 d-flex gap-2">
+                                                    <button
+                                                        className="btn btn-sm btn-outline-info"
+                                                        onClick={() => setSelectedBuild(build.id)}
+                                                    >
+                                                        <i className="fas fa-eye"></i> View Logs
+                                                    </button>
+                                                    {build.status === 'running' && (
+                                                        <button
+                                                            className="btn btn-sm btn-outline-danger"
+                                                            onClick={() => cancelBuild(build.id)}
+                                                        >
+                                                            <i className="fas fa-stop"></i> Cancel
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Triggers Tab */}
+                        {activeTab === 'triggers' && (
+                            <div>
+                                <div className="d-flex justify-content-between align-items-center mb-4">
+                                    <h3>Build Triggers</h3>
+                                    <button className="btn btn-gcp" data-bs-toggle="modal" data-bs-target="#createTriggerModal">
+                                        <i className="fas fa-plus"></i> Create Trigger
+                                    </button>
+                                </div>
+
+                                <div className="row">
+                                    {triggers.map(trigger => (
+                                        <div key={trigger.id} className="col-md-4 mb-3">
+                                            <div className="trigger-card">
+                                                <h5>{trigger.name}</h5>
+                                                <p className="text-muted">{trigger.repository}</p>
+                                                <div className="d-flex justify-content-between align-items-center mb-2">
+                                                    <span className={`badge ${trigger.enabled ? 'badge-success' : 'badge-secondary'}`}>
+                                                        {trigger.enabled ? 'Enabled' : 'Disabled'}
+                                                    </span>
+                                                    <span className="badge badge-info">
+                                                        {trigger.type.replace('_', ' ').toUpperCase()}
+                                                    </span>
+                                                </div>
+                                                <div className="mb-2">
+                                                    <small>
+                                                        Branch: {trigger.branch}<br />
+                                                        Builds: {trigger.builds}
+                                                    </small>
+                                                </div>
+                                                <div className="d-flex gap-2">
+                                                    <button className="btn btn-sm btn-outline-primary">
+                                                        <i className="fas fa-edit"></i> Edit
+                                                    </button>
+                                                    <button className="btn btn-sm btn-outline-danger">
+                                                        <i className="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Configuration Tab */}
+                        {activeTab === 'config' && (
+                            <div>
+                                <h3>Build Configuration</h3>
+                                <div className="interactive-section">
+                                    <h5>cloudbuild.yaml</h5>
+                                    <textarea
+                                        className="code-editor"
+                                        value={buildConfig}
+                                        onChange={(e) => setBuildConfig(e.target.value)}
+                                        style={{ minHeight: '400px' }}
+                                    />
+                                    <div className="mt-3">
+                                        <button className="btn btn-gcp me-2">
+                                            <i className="fas fa-save"></i> Save Configuration
+                                        </button>
+                                        <button className="btn btn-outline-gcp">
+                                            <i className="fas fa-check"></i> Validate YAML
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="row mt-4">
+                                    <div className="col-md-6">
+                                        <div className="interactive-section">
+                                            <h5>Build Steps</h5>
+                                            <div className="build-step">
+                                                <strong>Docker Build</strong>
+                                                <br /><small>Build container image from Dockerfile</small>
+                                            </div>
+                                            <div className="build-step">
+                                                <strong>Docker Push</strong>
+                                                <br /><small>Push image to Container Registry</small>
+                                            </div>
+                                            <div className="build-step">
+                                                <strong>Cloud Run Deploy</strong>
+                                                <br /><small>Deploy to Cloud Run service</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="col-md-6">
+                                        <div className="interactive-section">
+                                            <h5>Build Options</h5>
+                                            <div className="input-group-custom">
+                                                <label>Machine Type:</label>
+                                                <select>
+                                                    <option>E2_HIGHCPU_8</option>
+                                                    <option>E2_HIGHCPU_32</option>
+                                                    <option>N1_HIGHCPU_8</option>
+                                                </select>
+                                            </div>
+                                            <div className="input-group-custom">
+                                                <label>Timeout (minutes):</label>
+                                                <input type="number" defaultValue="60" />
+                                            </div>
+                                            <div className="form-check">
+                                                <input className="form-check-input" type="checkbox" defaultChecked />
+                                                <label className="form-check-label">
+                                                    Enable build logs
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Logs Tab */}
+                        {activeTab === 'logs' && (
+                            <div>
+                                <div className="d-flex justify-content-between align-items-center mb-4">
+                                    <h3>Build Logs</h3>
+                                    <div className="d-flex gap-2">
+                                        <select
+                                            className="form-select form-select-sm"
+                                            value={selectedBuild}
+                                            onChange={(e) => setSelectedBuild(e.target.value)}
+                                            style={{ width: '200px' }}
+                                        >
+                                            {builds.map(build => (
+                                                <option key={build.id} value={build.id}>{build.id}</option>
+                                            ))}
+                                        </select>
+                                        <button className="btn btn-outline-gcp btn-sm">
+                                            <i className="fas fa-download"></i> Download Logs
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="interactive-section">
+                                    <div style={{ maxHeight: '500px', overflowY: 'auto' }}>
+                                        {buildLogs.map((log, index) => (
+                                            <div key={index} className="log-entry">
+                                                <span className="log-timestamp">[{log.timestamp}]</span>
+                                                <span className={`log-level-${log.level}`}>[{log.level.toUpperCase()}]</span>
+                                                <span>{log.message}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Code Editor Tab */}
+                        {activeTab === 'code' && (
+                            <div>
+                                <h3>Interactive Code Editor</h3>
+                                <div className="code-editor">
+                                    {`# Cloud Build Python Example
+from google.cloud.devtools import cloudbuild_v1
+import yaml
+
+# Initialize Cloud Build client
+client = cloudbuild_v1.CloudBuildClient()
+
+# Define build configuration
+build_config = {
+    'steps': [
+        {
+            'name': 'gcr.io/cloud-builders/docker',
+            'args': ['build', '-t', 'gcr.io/$PROJECT_ID/my-app', '.']
+        },
+        {
+            'name': 'gcr.io/cloud-builders/docker',
+            'args': ['push', 'gcr.io/$PROJECT_ID/my-app']
+        },
+        {
+            'name': 'gcr.io/cloud-builders/gcloud',
+            'args': ['run', 'deploy', 'my-service',
+                    '--image', 'gcr.io/$PROJECT_ID/my-app',
+                    '--region', 'us-central1',
+                    '--platform', 'managed']
+        }
+    ],
+    'options': {
+        'logging': 'CLOUD_LOGGING_ONLY',
+        'machineType': 'E2_HIGHCPU_8'
+    }
+}
+
+# Create build request
+build = cloudbuild_v1.Build()
+build.steps = [cloudbuild_v1.BuildStep(**step) for step in build_config['steps']]
+build.options = cloudbuild_v1.BuildOptions(**build_config['options'])
+
+# Submit build
+operation = client.create_build(project_id='my-project', build=build)
+print(f'Build submitted: {operation.metadata.build.id}')
+
+# Wait for completion
+result = operation.result()
+print(f'Build completed with status: {result.status}')`}
+                                </div>
+                                <div className="mt-3">
+                                    <button
+                                        className="btn btn-gcp me-2"
+                                        onClick={() => executeCode('build-code')}
+                                        disabled={isExecuting}
+                                    >
+                                        {isExecuting ? (
+                                            <>
+                                                <i className="fas fa-spinner fa-spin"></i> Executing...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <i className="fas fa-play"></i> Run Code
+                                            </>
+                                        )}
+                                    </button>
+                                    <button className="btn btn-outline-gcp">
+                                        <i className="fas fa-download"></i> Download
+                                    </button>
+                                </div>
+                                {codeOutput && (
+                                    <div className="code-output">
+                                        {codeOutput}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Performance Tab */}
+                        {activeTab === 'performance' && (
+                            <div>
+                                <h3>Performance Metrics</h3>
+                                <div className="performance-metrics">
+                                    <div className="perf-metric-card">
+                                        <div className="perf-metric-value">{performance.totalBuilds.toLocaleString()}</div>
+                                        <div className="perf-metric-label">Total Builds</div>
+                                    </div>
+                                    <div className="perf-metric-card">
+                                        <div className="perf-metric-value">{performance.successRate}%</div>
+                                        <div className="perf-metric-label">Success Rate</div>
+                                    </div>
+                                    <div className="perf-metric-card">
+                                        <div className="perf-metric-value">{performance.avgBuildTime}</div>
+                                        <div className="perf-metric-label">Avg Build Time</div>
+                                    </div>
+                                    <div className="perf-metric-card">
+                                        <div className="perf-metric-value">{performance.activeBuilds}</div>
+                                        <div className="perf-metric-label">Active Builds</div>
+                                    </div>
+                                </div>
+
+                                <div className="execution-stats">
+                                    <div className="stat-item">
+                                        <span className="stat-label">Project ID:</span>
+                                        <span className="stat-value">{projectState.projectId}</span>
+                                    </div>
+                                    <div className="stat-item">
+                                        <span className="stat-label">Region:</span>
+                                        <span className="stat-value">{projectState.region}</span>
+                                    </div>
+                                    <div className="stat-item">
+                                        <span className="stat-label">Network:</span>
+                                        <span className="stat-value">{projectState.network}</span>
+                                    </div>
+                                    <div className="stat-item">
+                                        <span className="stat-label">Cost (24h):</span>
+                                        <span className="stat-value">${performance.cost}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Modals */}
+                    {/* Create Trigger Modal */}
+                    <div className="modal fade" id="createTriggerModal" tabIndex="-1">
+                        <div className="modal-dialog modal-lg">
+                            <div className="modal-content">
+                                <div className="modal-header">
+                                    <h5 className="modal-title">Create Build Trigger</h5>
+                                    <button type="button" className="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div className="modal-body">
+                                    <div className="row">
+                                        <div className="col-md-6">
+                                            <div className="input-group-custom">
+                                                <label>Trigger Name:</label>
+                                                <input
+                                                    type="text"
+                                                    value={newTrigger.name}
+                                                    onChange={(e) => setNewTrigger({ ...newTrigger, name: e.target.value })}
+                                                    placeholder="e.g., Push to Main"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="col-md-6">
+                                            <div className="input-group-custom">
+                                                <label>Repository:</label>
+                                                <input
+                                                    type="text"
+                                                    value={newTrigger.repository}
+                                                    onChange={(e) => setNewTrigger({ ...newTrigger, repository: e.target.value })}
+                                                    placeholder="e.g., my-app"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="row">
+                                        <div className="col-md-6">
+                                            <div className="input-group-custom">
+                                                <label>Trigger Type:</label>
+                                                <select
+                                                    value={newTrigger.type}
+                                                    onChange={(e) => setNewTrigger({ ...newTrigger, type: e.target.value })}
+                                                >
+                                                    <option value="push">Push</option>
+                                                    <option value="pull_request">Pull Request</option>
+                                                    <option value="tag">Tag</option>
+                                                    <option value="manual">Manual</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div className="col-md-6">
+                                            <div className="input-group-custom">
+                                                <label>Branch Pattern:</label>
+                                                <input
+                                                    type="text"
+                                                    value={newTrigger.branch}
+                                                    onChange={(e) => setNewTrigger({ ...newTrigger, branch: e.target.value })}
+                                                    placeholder="e.g., main, feature/*"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="modal-footer">
+                                    <button type="button" className="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="button" className="btn btn-gcp" onClick={createTrigger} data-bs-dismiss="modal">Create Trigger</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Learning Resources */}
+                    <div className="demo-card">
+                        <div className="card-header">
+                            <h3><i className="fas fa-book"></i> Learn More</h3>
+                        </div>
+                        <div className="card-body">
+                            <div className="row">
+                                <div className="col-md-6">
+                                    <h5>Official Resources</h5>
+                                    <ul className="list-unstyled">
+                                        <li><a href="https://cloud.google.com/build" target="_blank"><i className="fas fa-external-link-alt"></i> Cloud Build Site</a></li>
+                                        <li><a href="https://cloud.google.com/build/docs" target="_blank"><i className="fas fa-external-link-alt"></i> Documentation</a></li>
+                                        <li><a href="https://console.cloud.google.com/cloud-build" target="_blank"><i className="fas fa-external-link-alt"></i> Cloud Console</a></li>
+                                    </ul>
+                                </div>
+                                <div className="col-md-6">
+                                    <h5>Learning & Community</h5>
+                                    <ul className="list-unstyled">
+                                        <li><a href="https://cloud.google.com/build/docs/quickstarts" target="_blank"><i className="fas fa-external-link-alt"></i> Quickstarts</a></li>
+                                        <li><a href="https://cloud.google.com/build/docs/configuring-builds" target="_blank"><i className="fas fa-external-link-alt"></i> Build Configuration</a></li>
+                                        <li><a href="https://stackoverflow.com/questions/tagged/google-cloud-build" target="_blank"><i className="fas fa-external-link-alt"></i> Stack Overflow</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('app'));
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
