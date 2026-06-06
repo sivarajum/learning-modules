@@ -1,125 +1,108 @@
-# Apache Kafka Technology Guide
+# Apache Kafka Guide – Basic → Architect
 
-## Table of Contents
+## Level 1 – Launch & Basics
 
-1. [Introduction](#introduction)
-2. [Core Concepts](#core-concepts)
-3. [Producers and Consumers](#producers-and-consumers)
-4. [Topics and Partitions](#topics-and-partitions)
-5. [Brokers](#brokers)
-6. [Kafka APIs](#kafka-apis)
-7. [Streams Processing](#streams-processing)
-8. [Connect](#connect)
-9. [Use Cases](#use-cases)
+### 1. **Quick Setup**
+```bash
+# Download Kafka
+wget https://downloads.apache.org/kafka/2.13-3.5.0/kafka_2.13-3.5.0.tgz
+tar -xzf kafka_2.13-3.5.0.tgz
 
-## Introduction
+# Start Zookeeper
+bin/zookeeper-server-start.sh config/zookeeper.properties
 
-Apache Kafka is an event streaming platform for building real-time data pipelines and streaming applications.
-
-```mermaid
-graph LR
-A[Producers] --> B[Kafka Cluster]
-B --> C[Consumers]
+# Start Kafka
+bin/kafka-server-start.sh config/server.properties
 ```
 
-## Core Concepts
+### 2. **Basic Operations**
+```bash
+# Create topic
+bin/kafka-topics.sh --create --topic my-topic --bootstrap-server localhost:9092
 
-- Event: Record of something that happened
-- Stream: Sequence of events
-- Publish/Subscribe: Producers write, consumers read
+# Produce
+bin/kafka-console-producer.sh --topic my-topic --bootstrap-server localhost:9092
 
-```mermaid
-graph TD
-A[Event] --> B[Key, Value, Timestamp]
-C[Stream] --> D[Sequence of Events]
-E[Publish] --> F[Producers]
-G[Subscribe] --> H[Consumers]
+# Consume
+bin/kafka-console-consumer.sh --topic my-topic --from-beginning --bootstrap-server localhost:9092
 ```
 
-## Producers and Consumers
+### 3. **Python Producer/Consumer**
+```python
+from kafka import KafkaProducer, KafkaConsumer
+import json
 
-Producers publish events to topics. Consumers subscribe to topics and process events.
+# Producer
+producer = KafkaProducer(
+    bootstrap_servers=['localhost:9092'],
+    value_serializer=lambda v: json.dumps(v).encode('utf-8')
+)
+producer.send('my-topic', {'key': 'value'})
 
-```mermaid
-graph TD
-A[Producer] --> B[Topic]
-B --> C[Consumer Group]
-C --> D[Consumer 1]
-C --> E[Consumer 2]
+# Consumer
+consumer = KafkaConsumer(
+    'my-topic',
+    bootstrap_servers=['localhost:9092'],
+    value_deserializer=lambda m: json.loads(m.decode('utf-8'))
+)
+for message in consumer:
+    print(message.value)
 ```
 
-## Topics and Partitions
+## Level 2 – Production Patterns
 
-Topics organize events. Partitions allow parallel processing and scalability.
-
-```mermaid
-graph TD
-A[Topic] --> B[Partition 0]
-A --> C[Partition 1]
-B --> D[Events Ordered]
-C --> E[Events Ordered]
+### Advanced Producer
+```python
+producer = KafkaProducer(
+    bootstrap_servers=['localhost:9092'],
+    acks='all',
+    retries=3,
+    enable_idempotence=True,
+    compression_type='snappy'
+)
 ```
 
-## Brokers
+### Kafka Streams
+```python
+from kafka import KafkaStreams
 
-Kafka servers that store and serve events. Clusters provide fault-tolerance.
-
-```mermaid
-graph TD
-A[Broker 1] --> B[Cluster]
-A --> C[Replicas]
-B --> D[Broker 2]
-B --> E[Broker 3]
+builder = StreamBuilder()
+stream = builder.stream('input-topic')
+transformed = stream.map_values(lambda v: v.upper())
+transformed.to('output-topic')
 ```
 
-## Kafka APIs
+## Level 3 – Architect Playbook
 
-- Producer API: Publish events
-- Consumer API: Read events
-- Streams API: Process streams
-- Connect API: Integrate systems
-- Admin API: Manage cluster
+### Exactly-Once Semantics
+```python
+producer = KafkaProducer(
+    bootstrap_servers=['localhost:9092'],
+    transactional_id='my-transactional-id',
+    enable_idempotence=True
+)
 
-```mermaid
-graph TD
-A[APIs] --> B[Producer]
-A --> C[Consumer]
-A --> D[Streams]
-A --> E[Connect]
-A --> F[Admin]
+producer.begin_transaction()
+producer.send('topic1', {'key': 'value1'})
+producer.send('topic2', {'key': 'value2'})
+producer.commit_transaction()
 ```
 
-## Streams Processing
+## Ops Cheat Sheet
 
-Transform input streams to output streams using Kafka Streams.
+| Task | Command | Notes |
+| --- | --- | --- |
+| List topics | `kafka-topics.sh --list` | View topics |
+| Describe | `kafka-topics.sh --describe` | Topic details |
+| Consumer groups | `kafka-consumer-groups.sh --list` | List groups |
 
-```mermaid
-graph LR
-A[Input Topic] --> B[Streams App]
-B --> C[Output Topic]
-```
+## Checklist Before Production
 
-## Connect
-
-Import/export data from/to external systems.
-
-```mermaid
-graph TD
-A[Source Connector] --> B[Kafka]
-B --> C[Sink Connector]
-```
-
-## Use Cases
-
-- Real-time analytics
-- Log aggregation
-- Event sourcing
-- Messaging
-
-```mermaid
-graph TD
-A[Use Cases] --> B[Analytics]
-A --> C[Logs]
-A --> D[Events]
-A --> E[Messaging]
-```
+- [ ] Configure replication (min 3)
+- [ ] Set min.insync.replicas
+- [ ] Configure retention policies
+- [ ] Set up monitoring
+- [ ] Implement security (SASL, SSL)
+- [ ] Configure log compaction
+- [ ] Set up Schema Registry
+- [ ] Implement exactly-once semantics

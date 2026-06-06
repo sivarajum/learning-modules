@@ -1,3 +1,46 @@
+# AutoML Visuals
+
+## End-to-End AutoML Flow
+```mermaid
+flowchart LR
+  Data[Training Data (GCS/BQ)] --> Prep[Label/Prep]
+  Prep --> Train[AutoML Train]
+  Train --> Eval[Evaluate Metrics]
+  Eval --> Registry[Model Registry]
+  Registry --> Deploy[Deploy Endpoint / Batch]
+  Deploy --> Monitor[Monitor (Drift/Cost)]
+  Monitor --> Retrain[Retrain Pipeline]
+  Eval --> Thresholds[Threshold Tuning]
+```
+
+## Data Paths by Product
+```mermaid
+flowchart TD
+  subgraph Vision
+    V1[GCS Images] --> V2[AutoML Vision Train] --> V3[Endpoint/Batch]
+  end
+  subgraph NLP
+    N1[GCS/BQ Text] --> N2[AutoML NL Train] --> N3[Endpoint/Batch]
+  end
+  subgraph Tables
+    T1[BigQuery Tables] --> T2[AutoML Tables Train] --> T3[Batch Predict -> BQ/GCS]
+  end
+  subgraph Translation/Video
+    TR1[Parallel Text / Video] --> TR2[AutoML Train] --> TR3[Endpoint/Batch]
+  end
+```
+
+## Governance & Monitoring
+```mermaid
+flowchart LR
+  Datasets --> Models
+  Models --> Metrics[Per-Class Metrics]
+  Models --> Card[Model Cards]
+  Models --> Deployments[Endpoints / Batch Jobs]
+  Deployments --> Drift[Data/Prediction Drift Checks]
+  Drift --> Retrain
+  Models --> Cost[Cost Monitoring]
+```
 # AutoML Visual Guide
 
 ## AutoML Suite Architecture Overview

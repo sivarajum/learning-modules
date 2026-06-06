@@ -1,116 +1,87 @@
-# MLOps Guide
+# MLOps Guide – Basic → Architect
 
-## Table of Contents
-1. [Introduction](#introduction)
-2. [Definition](#definition)
-3. [History](#history)
-4. [Architecture](#architecture)
-5. [Goals](#goals)
-6. [Practices](#practices)
+## Level 1 – Launch & Basics
 
-## Introduction
-MLOps or ML Ops is a paradigm that aims to deploy and maintain machine learning models in production reliably and efficiently. It bridges the gap between machine learning development and production operations, ensuring that models are robust, scalable, and aligned with business goals.
+### 1. **MLflow Tracking**
+```python
+import mlflow
 
-```mermaid
-graph TD
-    A[MLOps Paradigm] --> B[Deploy ML Models in Production]
-    B --> C[Reliable and Efficient Maintenance]
-    C --> D[Bridge Dev and Ops]
-    D --> E[Robust, Scalable, Business-Aligned Models]
+mlflow.set_experiment("my-experiment")
+
+with mlflow.start_run():
+    mlflow.log_param("learning_rate", 0.01)
+    mlflow.log_metric("accuracy", 0.95)
+    mlflow.sklearn.log_model(model, "model")
 ```
 
-## Definition
-MLOps is a paradigm including best practices, concepts, and culture for end-to-end conceptualization, implementation, monitoring, deployment, and scalability of ML products. It leverages machine learning, software engineering (DevOps), and data engineering. Principles include CI/CD automation, workflow orchestration, reproducibility, versioning, collaboration, continuous training/evaluation, metadata tracking/logging, monitoring, and feedback loops.
-
-```mermaid
-mindmap
-  root((MLOps Definition))
-    Best Practices
-    Sets of Concepts
-    Development Culture
-    End-to-End Lifecycle
-      Conceptualization
-      Implementation
-      Monitoring
-      Deployment
-      Scalability
-    Contributing Disciplines
-      Machine Learning
-      Software Engineering (DevOps)
-      Data Engineering
-    Principles
-      CI/CD Automation
-      Workflow Orchestration
-      Reproducibility
-      Versioning
-      Collaboration
-      Continuous Training/Evaluation
-      Metadata Tracking/Logging
-      Monitoring
-      Feedback Loops
+### 2. **Model Registry**
+```python
+model_uri = f"runs:/{run_id}/model"
+model_version = mlflow.register_model(model_uri, "churn_model")
 ```
 
-## History
-Challenges of ML in applications highlighted in 2015. Predicted growth: doubling of ML pilots/implementations 2017-2018 and 2018-2020. MLOps gained traction as solution for complexity/growth. Majority (88%) of corporate ML initiatives struggle beyond tests, but production implementations increase profit 3-15%. Market: USD 2.2B in 2024, projected USD 16.6B in 2030.
-
-```mermaid
-timeline
-    title MLOps History Timeline
-    2015 : Challenges of ML in Applications Highlighted
-    2017-2018 : Doubling of ML Pilots/Implementations
-    2018-2020 : Further Doubling Predicted
-    2017+ : MLOps Gains Traction
-    2024 : Market Size USD 2.2 Billion
-    2030 : Projected Market Size USD 16.6 Billion
+### 3. **Model Serving**
+```bash
+mlflow models serve -m "models:/churn_model/Production" -p 5001
 ```
 
-## Architecture
-ML systems categorized into 8 categories: data collection, data processing, feature engineering, data labeling, model design, model training and optimization, endpoint deployment, endpoint monitoring. Each step built in own system but requires interconnection. Minimum systems for scaling ML in organizations.
+## Level 2 – Production Patterns
 
-```mermaid
-flowchart TD
-    A[Data Collection] --> B[Data Processing]
-    B --> C[Feature Engineering]
-    C --> D[Data Labeling]
-    D --> E[Model Design]
-    E --> F[Model Training & Optimization]
-    F --> G[Endpoint Deployment]
-    G --> H[Endpoint Monitoring]
-    H --> A
-    note right of A : Interconnected Systems for Scaling
+### CI/CD
+```yaml
+# .github/workflows/ml.yml
+name: ML Pipeline
+on: [push]
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Train model
+        run: python train.py
+      - name: Register model
+        run: mlflow.register_model(...)
 ```
 
-## Goals
-Goals include deployment automation, reproducibility of models/predictions, diagnostics, governance/regulatory compliance, scalability, collaboration, business uses, monitoring/management. Standard practice optimizes workflows, avoids issues.
+### Feature Store
+```python
+from feast import FeatureStore
 
-```mermaid
-graph TD
-    A[MLOps Goals] --> B[Deployment Automation]
-    A --> C[Reproducibility]
-    A --> D[Diagnostics]
-    A --> E[Governance & Compliance]
-    A --> F[Scalability]
-    A --> G[Collaboration]
-    A --> H[Business Uses]
-    A --> I[Monitoring & Management]
+store = FeatureStore(repo_path=".")
+
+features = store.get_online_features(
+    entity_rows=[{"user_id": 1}],
+    features=["user_features:age", "user_features:score"]
+)
 ```
 
-## Practices
-Practices include CI/CD automation, workflow orchestration, reproducibility, versioning of data/model/code, collaboration, continuous training/evaluation, metadata tracking/logging, monitoring, feedback loops. Common architecture: data science platforms for model construction, analytical engines for computations, MLOps tool orchestrating movement.
+## Level 3 – Architect Playbook
 
-```mermaid
-stateDiagram-v2
-    [*] --> CI/CD_Automation
-    CI/CD_Automation --> Workflow_Orchestration
-    Workflow_Orchestration --> Reproducibility
-    Reproducibility --> Versioning
-    Versioning --> Collaboration
-    Collaboration --> Continuous_Training
-    Continuous_Training --> Evaluation
-    Evaluation --> Metadata_Tracking
-    Metadata_Tracking --> Logging
-    Logging --> Monitoring
-    Monitoring --> Feedback_Loops
-    Feedback_Loops --> [*]
-    note right of CI/CD_Automation : Iterative MLOps Practices
+### Monitoring
+```python
+import evidently
+
+from evidently.metrics import DataDriftMetric
+
+drift_metric = DataDriftMetric()
+drift_metric.calculate(reference_data, current_data)
 ```
+
+## Ops Cheat Sheet
+
+| Task | Tool | Notes |
+| --- | --- | --- |
+| Track | MLflow | Experiment tracking |
+| Serve | MLflow, TorchServe | Model serving |
+| Monitor | Evidently, W&B | Model monitoring |
+
+## Checklist Before Production
+
+- [ ] Set up experiment tracking
+- [ ] Implement model registry
+- [ ] Set up CI/CD
+- [ ] Configure model serving
+- [ ] Set up monitoring
+- [ ] Implement alerting
+- [ ] Set up feature store
+- [ ] Document pipeline

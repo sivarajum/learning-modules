@@ -1,92 +1,96 @@
-# Vertex AI Guide
+# Vertex AI Guide – Basic → Architect
 
-## Table of Contents
-- [Introduction](#introduction)
-- [Features](#features)
-- [AutoML](#automl)
-- [Custom Training](#custom-training)
-- [Model Deployment](#model-deployment)
-- [MLOps](#mlops)
-- [Integration](#integration)
+## Level 1 – Launch & Basics
 
-## Introduction
-Vertex AI is Google's unified machine learning platform on Google Cloud Platform. Provides tools for building, deploying, and managing ML models.
+### 1. **Setup**
+```python
+from google.cloud import aiplatform
 
-```mermaid
-graph TD
-    A[Vertex AI] --> B[AutoML]
-    A --> C[Custom Training]
-    A --> D[Model Deployment]
-    A --> E[MLOps]
-    A --> F[Integration with GCP]
+aiplatform.init(project="my-project", location="us-central1")
 ```
 
-## Features
-End-to-end ML lifecycle: data preparation, model training, evaluation, deployment, monitoring.
+### 2. **AutoML**
+```python
+dataset = aiplatform.TabularDataset.create(
+    display_name="my-dataset",
+    gcs_source="gs://bucket/data.csv"
+)
 
-```mermaid
-flowchart LR
-    A[Data Prep] --> B[Training]
-    B --> C[Evaluation]
-    C --> D[Deployment]
-    D --> E[Monitoring]
+job = aiplatform.AutoMLTabularTrainingJob(
+    display_name="train-automl"
+)
+
+model = job.run(dataset=dataset, target_column="target")
 ```
 
-## AutoML
-Automated machine learning for tabular, image, text, video data. No coding required.
+### 3. **Custom Training**
+```python
+job = aiplatform.CustomTrainingJob(
+    display_name="my-job",
+    script_path="train.py",
+    container_uri="gcr.io/my-project/trainer:latest"
+)
 
-```mermaid
-stateDiagram-v2
-    [*] --> Data Upload
-    Data Upload --> AutoML Training
-    AutoML Training --> Model Generation
-    Model Generation --> [*]
+model = job.run()
 ```
 
-## Custom Training
-Support for custom models with TensorFlow, PyTorch, scikit-learn, XGBoost. Managed notebooks, training jobs.
+## Level 2 – Production Patterns
 
-```mermaid
-mindmap
-  root((Custom Training))
-    ::icon(fa fa-cogs)
-    TensorFlow
-    PyTorch
-    Scikit-learn
-    XGBoost
-    Managed Notebooks
-    Training Jobs
+### Pipelines
+```python
+from kfp.v2 import dsl
+
+@dsl.pipeline(name="ml-pipeline")
+def pipeline():
+    preprocess_op = preprocess_component()
+    train_op = train_component(preprocess_op.outputs["data"])
+    eval_op = evaluate_component(train_op.outputs["model"])
+
+job = aiplatform.PipelineJob(
+    display_name="my-pipeline",
+    template_path="pipeline.json"
+)
+job.run()
 ```
 
-## Model Deployment
-Online and batch prediction. Model registry, versioning, endpoints.
+### Model Deployment
+```python
+endpoint = model.deploy(
+    deployed_model_display_name="my-model",
+    machine_type="n1-standard-2"
+)
 
-```mermaid
-flowchart TD
-    A[Trained Model] --> B[Model Registry]
-    B --> C[Versioning]
-    C --> D[Endpoints]
-    D --> E[Predictions]
+predictions = endpoint.predict(instances=[[1, 2, 3]])
 ```
 
-## MLOps
-Pipelines with Vertex Pipelines, experiments tracking, model monitoring for drift.
+## Level 3 – Architect Playbook
 
-```mermaid
-graph TD
-    A[MLOps] --> B[Vertex Pipelines]
-    A --> C[Experiments]
-    A --> D[Model Monitoring]
-    D --> E[Drift Detection]
+### Feature Store
+```python
+featurestore = aiplatform.Featurestore.create(
+    featurestore_id="my-featurestore"
+)
+
+entity_type = featurestore.create_entity_type(
+    entity_type_id="users"
+)
 ```
 
-## Integration
-Integrates with BigQuery, Cloud Storage, Dataflow, AI Platform (legacy).
+## Ops Cheat Sheet
 
-```mermaid
-pie title Integrations
-    "BigQuery" : 25
-    "Cloud Storage" : 25
-    "Dataflow" : 25
-    "AI Platform" : 25
-```
+| Task | Command | Notes |
+| --- | --- | --- |
+| List models | `aiplatform.Model.list()` | View models |
+| Deploy | `model.deploy()` | Deploy model |
+| Predict | `endpoint.predict()` | Make predictions |
+
+## Checklist Before Production
+
+- [ ] Set up proper IAM roles
+- [ ] Configure VPC
+- [ ] Set up model registry
+- [ ] Implement monitoring
+- [ ] Configure auto-scaling
+- [ ] Set up feature store
+- [ ] Implement logging
+- [ ] Configure cost monitoring

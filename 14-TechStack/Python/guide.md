@@ -1,159 +1,99 @@
-# Python Technology Guide
+# Python Guide – Basic → Architect
 
-## Table of Contents
+## Level 1 – Launch & Basics
 
-1. [Introduction](#introduction)
-2. [Syntax and Semantics](#syntax-and-semantics)
-3. [Data Types](#data-types)
-4. [Control Structures](#control-structures)
-5. [Functions](#functions)
-6. [Object-Oriented Programming](#object-oriented-programming)
-7. [Modules and Packages](#modules-and-packages)
-8. [Error Handling](#error-handling)
+### 1. **Quick Setup**
+```bash
+# Install Python
+# Download from python.org
 
-## Introduction
-
-Python is a high-level, interpreted programming language known for its simplicity and readability.
-
-```mermaid
-graph LR
-A[Python Code] --> B[Interpreter]
-B --> C[Execution]
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+venv\Scripts\activate  # Windows
 ```
 
-## Syntax and Semantics
+### 2. **Basic Syntax**
+```python
+# Variables
+name = "John"
+age = 30
 
-- Indentation for blocks
-- Statements: assignment, expression, control
-- Dynamic typing
+# Functions
+def greet(name):
+    return f"Hello, {name}!"
 
-```mermaid
-graph TD
-A[Syntax] --> B[Indentation]
-A --> C[Statements]
-A --> D[Expressions]
-B --> E[Block Definition]
-C --> F[Assignment]
-C --> G[Control Flow]
-D --> H[Arithmetic]
-D --> I[Function Calls]
+# Classes
+class Person:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
 ```
 
-## Data Types
+### 3. **Data Structures**
+```python
+# Lists
+my_list = [1, 2, 3]
 
-- Primitive: int, float, str, bool
-- Collections: list, tuple, dict, set
+# Dictionaries
+my_dict = {'key': 'value'}
 
-```mermaid
-graph TD
-A[Data Types] --> B[Primitive]
-A --> C[Collections]
-B --> D[int]
-B --> E[float]
-B --> F[str]
-B --> G[bool]
-C --> H[list]
-C --> I[tuple]
-C --> J[dict]
-C --> K[set]
+# Sets
+my_set = {1, 2, 3}
 ```
 
-## Control Structures
+## Level 2 – Production Patterns
 
-- Conditional: if, elif, else
-- Loops: for, while
-- Exception: try, except
-
-```mermaid
-graph TD
-A[Control Structures] --> B[Conditional]
-A --> C[Loops]
-A --> D[Exception Handling]
-B --> E[if]
-B --> F[elif]
-B --> G[else]
-C --> H[for]
-C --> I[while]
-D --> J[try]
-D --> K[except]
-D --> L[finally]
+### Object-Oriented Programming
+```python
+class Employee(Person):
+    def __init__(self, name, age, salary):
+        super().__init__(name, age)
+        self.salary = salary
 ```
 
-## Functions
-
-- Defined with def
-- Parameters and return values
-- Lambda functions
-
-```mermaid
-graph TD
-A[Functions] --> B[Definition]
-A --> C[Parameters]
-A --> D[Return]
-A --> E[Lambda]
-B --> F[def keyword]
-C --> G[Positional]
-C --> H[Keyword]
-D --> I[Value]
-D --> J[None]
-E --> K[Anonymous]
+### Error Handling
+```python
+try:
+    result = risky_operation()
+except ValueError as e:
+    print(f"Error: {e}")
+finally:
+    cleanup()
 ```
 
-## Object-Oriented Programming
+## Level 3 – Architect Playbook
 
-- Classes and objects
-- Inheritance, polymorphism
-- Methods and attributes
+### Async Programming
+```python
+import asyncio
 
-```mermaid
-graph TD
-A[OOP] --> B[Classes]
-A --> C[Objects]
-A --> D[Inheritance]
-A --> E[Polymorphism]
-B --> F[Attributes]
-B --> G[Methods]
-C --> H[Instantiation]
-D --> I[Base Class]
-D --> J[Derived Class]
-E --> K[Method Overriding]
+async def fetch_data():
+    await asyncio.sleep(1)
+    return "data"
+
+async def main():
+    result = await fetch_data()
+    print(result)
+
+asyncio.run(main())
 ```
 
-## Modules and Packages
+## Ops Cheat Sheet
 
-- Importing code
-- Standard library
-- Third-party packages
+| Task | Command | Notes |
+| --- | --- | --- |
+| Run | `python script.py` | Run script |
+| Install | `pip install package` | Install package |
+| Test | `pytest` | Run tests |
 
-```mermaid
-graph TD
-A[Modules] --> B[Import]
-A --> C[Standard Library]
-A --> D[Third-Party]
-B --> E[from ... import]
-B --> F[import ...]
-C --> G[os]
-C --> H[sys]
-D --> I[numpy]
-D --> J[pandas]
-```
+## Checklist Before Production
 
-## Error Handling
-
-- Exceptions
-- Try-except blocks
-- Raising exceptions
-
-```mermaid
-graph TD
-A[Error Handling] --> B[Exceptions]
-A --> C[Try-Except]
-A --> D[Raise]
-B --> E[Built-in]
-B --> F[Custom]
-C --> G[try]
-C --> H[except]
-C --> I[else]
-C --> J[finally]
-D --> K[raise keyword]</content>
-<parameter name="filePath">/Users/sivarajumalladi/Documents/GitHub/LearningBot/14-TechStack/AI-ML/guide.md
+- [ ] Set up virtual environments
+- [ ] Implement proper error handling
+- [ ] Set up logging
+- [ ] Write tests
+- [ ] Document code
+- [ ] Set up CI/CD
+- [ ] Optimize performance
+- [ ] Follow PEP 8

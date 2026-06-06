@@ -1,54 +1,59 @@
-# 10-Interview-Preparation
+# Module 10: Interview Preparation
 
-## Technical Interview Preparation POC
+## Overview
+Comprehensive interview preparation tools including system design generators, STAR framework helpers, and interview question banks.
 
-This POC provides a comprehensive framework for preparing technical interviews, focusing on AI/Data Architect roles. It includes mock interviews, system design walkthroughs, and behavioral question practice using the STAR framework.
+## Features
+- ✅ System design question generator
+- ✅ STAR framework helper
+- ✅ Interview question bank
+- ✅ Walkthrough templates
 
-### Key Features
-- Mock technical interview simulator
-- System design case studies for your POCs
-- STAR framework behavioral question practice
-- Performance tracking and improvement analytics
-- Interview question database with solutions
+## Quick Start
 
-### Tech Stack
-- Python 3.8+
-- Streamlit for interactive interview simulator
-- SQLite for question database
-- OpenAI API for AI-powered feedback
-- Markdown for documentation
-- GitHub Actions for automated testing
-
-### Quick Start
+### Installation
 ```bash
-# Setup environment
-git clone <your-repo-url>
-cd 10-Interview-Preparation
-pip install -r requirements.txt
-
-# Run interview simulator
-streamlit run src/app.py
-
-# Generate system design walkthrough
-python src/generate_walkthrough.py --poc 01-ML-Fundamentals
+# No additional dependencies required
 ```
 
-### Interview Categories
-- **System Design**: Architecture design for your POCs
-- **Technical Deep Dive**: ML/AI algorithm explanations
-- **Behavioral**: STAR framework responses
-- **Leadership**: Team management scenarios
-- **Problem Solving**: Real-world technical challenges
+### Usage
 
-### Business Value
-- Builds confidence in technical discussions
-- Improves communication of complex concepts
-- Demonstrates structured thinking approach
-- Prepares for various interview formats
-- Tracks preparation progress over time
+#### System Design
+```python
+from src.system_design_generator import SystemDesignGenerator
 
-### Success Metrics
-- 5 complete system design walkthroughs recorded
-- 20+ behavioral questions practiced with STAR framework
-- Mock interview scores improving over time
-- Comfortable with 45-minute technical discussions
+# Initialize generator
+generator = SystemDesignGenerator()
+
+# Generate walkthrough
+walkthrough = generator.generate_walkthrough("ml_pipeline")
+print(walkthrough["question"].title)
+print(walkthrough["architecture"]["components"])
+```
+
+#### STAR Framework
+```python
+from src.system_design_generator import STARFrameworkHelper
+
+star = STARFrameworkHelper()
+response = star.generate_response(
+    situation="Building ML pipeline",
+    task="Design end-to-end system",
+    action="Used Vertex AI, BigQuery, FastAPI",
+    result="Deployed with 95% accuracy"
+)
+```
+
+## Project Structure
+```
+10-Interview-Preparation/
+├── src/
+│   └── system_design_generator.py
+└── README.md
+```
+
+## Success Metrics
+- System design walkthroughs prepared
+- STAR responses practiced
+- Interview questions reviewed
+- Confidence in technical discussions

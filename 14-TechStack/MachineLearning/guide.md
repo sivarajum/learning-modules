@@ -1,234 +1,88 @@
-# Machine Learning Guide
+# Machine Learning Guide – Basic → Architect
 
-## Table of Contents
-- [Introduction](#introduction)
-- [History](#history)
-- [Relationships](#relationships)
-- [Theory](#theory)
-- [Approaches](#approaches)
-- [Models](#models)
-- [Applications](#applications)
-- [Limitations](#limitations)
-- [Assessments](#assessments)
-- [Ethics](#ethics)
-- [Hardware](#hardware)
-- [Software](#software)
-- [Journals and Conferences](#journals-and-conferences)
+## Level 1 – Launch & Basics
 
-## Introduction
-Machine learning (ML) is a field in AI for statistical algorithms that learn from data to generalize and make predictions. It enables computers to learn without explicit programming.
+### 1. **Basic Model**
+```python
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
 
-```mermaid
-graph TD
-    A[Data] --> B[ML Algorithm]
-    B --> C[Learn Patterns]
-    C --> D[Generalize]
-    D --> E[Predictions]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+
+model = RandomForestClassifier(n_estimators=100)
+model.fit(X_train, y_train)
+
+predictions = model.predict(X_test)
+accuracy = accuracy_score(y_test, predictions)
 ```
 
-## History
-Term coined in 1959 by Arthur Samuel. Evolved from AI, statistics, data compression. Key milestones: 2016 AlphaGo defeat.
+### 2. **Preprocessing**
+```python
+from sklearn.preprocessing import StandardScaler
 
-```mermaid
-timeline
-    title History of Machine Learning
-    1959 : Term coined by Arthur Samuel
-    1980s : Neural networks resurgence
-    2016 : AlphaGo defeats Go champion
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
 ```
 
-## Relationships
-Subset of AI, overlaps with data mining (prediction vs discovery), statistics (inference), data compression (prediction equivalence).
+### 3. **Evaluation**
+```python
+from sklearn.metrics import accuracy_score, classification_report
 
-```mermaid
-mindmap
-  root((Relationships))
-    ::icon(fa fa-link)
-    AI
-      Subset
-    Data Mining
-      Overlaps in prediction
-    Statistics
-      Inference models
-    Data Compression
-      Prediction equivalence
+accuracy = accuracy_score(y_test, predictions)
+print(classification_report(y_test, predictions))
 ```
 
-## Theory
-Generalization: Probabilistic bounds. Bias-variance decomposition.
+## Level 2 – Production Patterns
 
-```mermaid
-flowchart LR
-    A[Training Data] --> B[Model]
-    B --> C[Generalization]
-    C --> D[Probabilistic Bounds]
-    D --> E[Bias-Variance]
+### Pipeline
+```python
+from sklearn.pipeline import Pipeline
+
+pipeline = Pipeline([
+    ('scaler', StandardScaler()),
+    ('classifier', RandomForestClassifier())
+])
+
+pipeline.fit(X_train, y_train)
+predictions = pipeline.predict(X_test)
 ```
 
-## Approaches
-Supervised: Classification, regression. Unsupervised: Clustering, dimensionality reduction. Semi-supervised. Reinforcement. Other: Self-learning, feature learning, sparse dictionary, anomaly detection, robot learning, association rules.
+### Hyperparameter Tuning
+```python
+from sklearn.model_selection import GridSearchCV
 
-```mermaid
-stateDiagram-v2
-    [*] --> Supervised
-    Supervised --> Classification
-    Supervised --> Regression
-    [*] --> Unsupervised
-    Unsupervised --> Clustering
-    Unsupervised --> Dimensionality Reduction
-    [*] --> Semi-supervised
-    [*] --> Reinforcement
-    [*] --> Other
-    Other --> Self-learning
-    Other --> Feature Learning
-    Other --> Sparse Dictionary
-    Other --> Anomaly Detection
-    Other --> Robot Learning
-    Other --> Association Rules
+param_grid = {'n_estimators': [100, 200], 'max_depth': [10, 20]}
+grid_search = GridSearchCV(RandomForestClassifier(), param_grid, cv=5)
+grid_search.fit(X_train, y_train)
 ```
 
-## Models
-Artificial neural networks, deep learning. Decision trees, random forest. SVMs. Regression: Linear, logistic, kernel. Bayesian: Networks, dynamic, Gaussian processes. Genetic algorithms. Belief functions. Rule-based models.
+## Level 3 – Architect Playbook
 
-```mermaid
-pie title ML Models
-    "Neural Networks" : 20
-    "Decision Trees" : 15
-    "SVMs" : 15
-    "Regression" : 15
-    "Bayesian" : 10
-    "Genetic Algorithms" : 10
-    "Others" : 15
+### MLOps
+```python
+import mlflow
+
+with mlflow.start_run():
+    mlflow.log_param("n_estimators", 100)
+    mlflow.log_metric("accuracy", accuracy)
+    mlflow.sklearn.log_model(model, "model")
 ```
 
-## Applications
-Agriculture, arts, astronomy, biology, computer vision, finance, games, health, information retrieval, marketing, medicine, natural language processing, robotics, social sciences, user behavior analytics.
+## Ops Cheat Sheet
 
-```mermaid
-mindmap
-  root((Applications))
-    ::icon(fa fa-globe)
-    Agriculture
-    Arts
-    Astronomy
-    Biology
-    Computer Vision
-    Finance
-    Games
-    Health
-    Information Retrieval
-    Marketing
-    Medicine
-    NLP
-    Robotics
-    Social Sciences
-    User Behavior Analytics
-```
+| Task | Command | Notes |
+| --- | --- | --- |
+| Train | `model.fit()` | Train model |
+| Predict | `model.predict()` | Make predictions |
+| Save | `joblib.dump()` | Save model |
 
-## Limitations
-Lack of data, biased data, wrong algorithms. Evaluation problems. Black box, explainability. Overfitting. Complexity mismatch. Vulnerabilities: Adversarial attacks, backdoors.
+## Checklist Before Production
 
-```mermaid
-flowchart TD
-    A[Limitations] --> B[Lack of Data]
-    A --> C[Biased Data]
-    A --> D[Wrong Algorithms]
-    A --> E[Evaluation Problems]
-    A --> F[Black Box]
-    A --> G[Overfitting]
-    A --> H[Complexity Mismatch]
-    A --> I[Vulnerabilities]
-```
-
-## Assessments
-Holdout, train/test. K-fold cross-validation. Bootstrap sampling. Metrics: Accuracy, sensitivity, specificity, FPR/FNR, ROC, AUC.
-
-```mermaid
-stateDiagram-v2
-    [*] --> Holdout
-    Holdout --> Train/Test
-    [*] --> K-fold
-    K-fold --> Cross-validation
-    [*] --> Bootstrap
-    Bootstrap --> Sampling
-    [*] --> Metrics
-    Metrics --> Accuracy
-    Metrics --> Sensitivity
-    Metrics --> Specificity
-    Metrics --> ROC
-    Metrics --> AUC
-```
-
-## Ethics
-Algorithmic biases, fairness. Automated decision-making. Accountability. Privacy. Regulation. Financial incentives. Health care profits biases.
-
-```mermaid
-mindmap
-  root((Ethics))
-    ::icon(fa fa-balance-scale)
-    Biases
-      Algorithmic
-      Fairness
-    Decision-Making
-      Automated
-    Accountability
-    Privacy
-    Regulation
-    Incentives
-      Financial
-      Health Profits
-```
-
-## Hardware
-GPUs for AI enhancements, deep learning training. Embedded ML in wearables, edge devices. Hardware acceleration: Approximate computing, model optimization (pruning, quantization), knowledge distillation, low-rank factorization, network architecture search, parameter sharing.
-
-```mermaid
-graph TD
-    A[Hardware] --> B[GPUs]
-    B --> C[Deep Learning Training]
-    A --> D[Embedded ML]
-    D --> E[Wearables]
-    D --> F[Edge Devices]
-    A --> G[Acceleration]
-    G --> H[Approximate Computing]
-    G --> I[Model Optimization]
-    I --> J[Pruning]
-    I --> K[Quantization]
-    I --> L[Knowledge Distillation]
-    I --> M[Low-Rank Factorization]
-    I --> N[Network Architecture Search]
-    I --> O[Parameter Sharing]
-```
-
-## Software
-Free/open-source: Scikit-learn, TensorFlow, PyTorch, Keras, MXNet, LightGBM, Mahout, Mallet, Microsoft Cognitive Toolkit, ML.NET, mlpack, OpenNN, Orange, pandas, ROOT, TMVA with ROOT, Shogun, Spark MLlib, SystemML, Theano, Torch/PyTorch, Weka/MOA, XGBoost, Yooreeka. Proprietary: Amazon ML, Angoss KnowledgeSTUDIO, Azure ML, IBM Watson Studio, Google Cloud Vertex AI, Google Prediction API, IBM SPSS Modeller, KXEN Modeller, LIONsolver, Mathematica, MATLAB, Neural Designer, NeuroSolutions, Oracle Data Mining, Oracle AI Platform Cloud Service, PolyAnalyst, RCASE, SAS Enterprise Miner, SequenceL, Splunk, STATISTICA Data Miner.
-
-```mermaid
-pie title Software Types
-    "Free/Open-Source" : 70
-    "Proprietary" : 30
-```
-
-## Journals and Conferences
-Journals: Journal of Machine Learning Research, Machine Learning, Nature Machine Intelligence, Neural Computation, IEEE Transactions on Pattern Analysis and Machine Intelligence. Conferences: AAAI, ACL, ECML PKDD, ICML, ICLR, IROS, KDD, NeurIPS.
-
-```mermaid
-mindmap
-  root((Journals & Conferences))
-    ::icon(fa fa-book)
-    Journals
-      JMLR
-      Machine Learning
-      Nature MI
-      Neural Computation
-      IEEE TPAMI
-    Conferences
-      AAAI
-      ACL
-      ECML PKDD
-      ICML
-      ICLR
-      IROS
-      KDD
-      NeurIPS
-```
+- [ ] Implement proper preprocessing
+- [ ] Perform hyperparameter tuning
+- [ ] Set up model versioning
+- [ ] Implement monitoring
+- [ ] Set up deployment pipeline
+- [ ] Test thoroughly
+- [ ] Document model
+- [ ] Monitor performance

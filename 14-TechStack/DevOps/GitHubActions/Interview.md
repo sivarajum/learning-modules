@@ -445,7 +445,7 @@ jobs:
       - name: Get changed packages
         id: changes
         run: |
-          echo "packages=$(git diff --name-only HEAD~1 | grep 'packages/' | cut -d'/' -f2 | uniq | jq -R -s -c 'split("\n")[:-1]')" >> $GITHUB_OUTPUT
+          echo "packages=$(git diff --name-only HEAD~1 | grep -E 'packages/' | cut -d'/' -f2 | uniq | jq -R -s -c 'split("\n")[:-1]')" >> $GITHUB_OUTPUT
 
   test:
     needs: changed-packages
@@ -650,7 +650,7 @@ jobs:
         id: services
         run: |
           # Logic to detect which services changed
-          echo "changed=$(git diff --name-only HEAD~1 | grep 'services/' | cut -d'/' -f2 | uniq | jq -R -s -c 'split("\n")[:-1]')" >> $GITHUB_OUTPUT
+          echo "changed=$(git diff --name-only HEAD~1 | grep -E 'services/' | cut -d'/' -f2 | uniq | jq -R -s -c 'split("\n")[:-1]')" >> $GITHUB_OUTPUT
 
   build-and-test:
     needs: detect-changes

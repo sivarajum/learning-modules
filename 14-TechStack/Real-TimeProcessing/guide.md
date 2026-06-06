@@ -1,81 +1,93 @@
-# Real-Time Processing Guide
+# Real-Time Processing Guide – Basic → Architect
 
-## Table of Contents
-- [Introduction](#introduction)
-- [Criteria](#criteria)
-- [History](#history)
-- [Real-Time and High-Performance](#real-time-and-high-performance)
-- [Near Real-Time](#near-real-time)
-- [Design Methods](#design-methods)
+## Level 1 – Launch & Basics
 
-## Introduction
-Real-time computing (RTC) involves hardware and software systems subject to real-time constraints, guaranteeing response within specified deadlines. It controls environments by receiving, processing, and returning results quickly.
+### 1. **Kafka Streaming**
+```python
+from kafka import KafkaConsumer
 
-```mermaid
-graph TD
-    A[Event] --> B[Real-Time System]
-    B --> C[Process Data]
-    C --> D[Response within Deadline]
-    D --> E[Environment Control]
+consumer = KafkaConsumer(
+    'topic',
+    bootstrap_servers=['localhost:9092'],
+    group_id='my-group'
+)
+
+for message in consumer:
+    process_message(message.value)
 ```
 
-## Criteria
-Hard: Missing deadline is total failure. Firm: Infrequent misses tolerable. Soft: Usefulness degrades after deadline. In DSP: Processing delay bounded, mean time per sample ≤ sampling period.
+### 2. **Spark Streaming**
+```python
+from pyspark.sql import SparkSession
 
-```mermaid
-pie title Real-Time Criteria
-    "Hard" : 33
-    "Firm" : 33
-    "Soft" : 34
+spark = SparkSession.builder.appName("StreamingApp").getOrCreate()
+
+df = spark.readStream \
+    .format("kafka") \
+    .option("kafka.bootstrap.servers", "localhost:9092") \
+    .option("subscribe", "topic") \
+    .load()
+
+query = df.writeStream \
+    .format("console") \
+    .start()
 ```
 
-## History
-Derived from simulation matching real process rate. Analog computers simulated faster than real-time. Minicomputers in embedded systems increased need for low-latency responses. RTOS with background-foreground scheduling.
+## Level 2 – Production Patterns
 
-```mermaid
-timeline
-    title History of Real-Time Computing
-    1950s : Analog computers for simulation
-    1970s : Minicomputers, embedded systems
-    1980s : RTOS, background-foreground scheduling
-    1990s : Real-time Java, microprocessors
+### Stateful Processing
+```python
+from pyspark.sql.functions import window, sum
+
+windowed = df \
+    .withWatermark("timestamp", "10 minutes") \
+    .groupBy(
+        window("timestamp", "5 minutes"),
+        "category"
+    ) \
+    .agg(sum("amount").alias("total"))
 ```
 
-## Real-Time and High-Performance
-Real-time is not high-performance. Real-time ensures consistent output within deadlines, not high throughput. High-performance is amount of processing in given time.
-
-```mermaid
-flowchart LR
-    A[Real-Time] --> B[Consistent Output]
-    B --> C[Within Deadlines]
-    D[High-Performance] --> E[Processing Amount]
-    E --> F[In Given Time]
+### Exactly-Once Semantics
+```python
+query = df.writeStream \
+    .format("kafka") \
+    .option("kafka.bootstrap.servers", "localhost:9092") \
+    .option("checkpointLocation", "/checkpoint") \
+    .option("enable.idempotence", "true") \
+    .start()
 ```
 
-## Near Real-Time
-Refers to delay in automated data processing or network transmission. Allows playing video/images approximately real-time without waiting for full file download. Incompatible databases sync/share data in near real-time.
+## Level 3 – Architect Playbook
 
-```mermaid
-stateDiagram-v2
-    [*] --> Event
-    Event --> Processing
-    Processing --> Transmission
-    Transmission --> Use
-    Use --> [*]
-    note right of Transmission : Near Real-Time Delay
+### Complex Event Processing
+```python
+# Pattern matching
+from flink import Pattern
+
+pattern = Pattern.begin("start") \
+    .where(lambda e: e.type == "A") \
+    .next("middle") \
+    .where(lambda e: e.type == "B") \
+    .followed_by("end") \
+    .where(lambda e: e.type == "C")
 ```
 
-## Design Methods
-MASCOT, HOOD, Real-Time UML, AADL, Ravenscar profile, Real-time Java. Provide frameworks for building real-time applications.
+## Ops Cheat Sheet
 
-```mermaid
-mindmap
-  root((Design Methods))
-    ::icon(fa fa-cogs)
-    MASCOT
-    HOOD
-    Real-Time UML
-    AADL
-    Ravenscar Profile
-    Real-Time Java
-```
+| Task | Command | Notes |
+| --- | --- | --- |
+| Start stream | `query.start()` | Start streaming |
+| Stop | `query.stop()` | Stop streaming |
+| Checkpoint | Set checkpoint location | Enable recovery |
+
+## Checklist Before Production
+
+- [ ] Configure proper watermarking
+- [ ] Set up checkpointing
+- [ ] Implement exactly-once semantics
+- [ ] Set up monitoring
+- [ ] Configure fault tolerance
+- [ ] Optimize performance
+- [ ] Test recovery scenarios
+- [ ] Set up alerting

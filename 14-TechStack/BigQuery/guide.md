@@ -1,114 +1,93 @@
-# BigQuery Guide
+# BigQuery Guide – Basic → Architect
 
-## Table of Contents
-1. [Introduction](#introduction)
-2. [History](#history)
-3. [Design](#design)
-4. [Features](#features)
-   - [Managing Data](#managing-data)
-   - [Query](#query)
-   - [Integration](#integration)
-   - [Access Control](#access-control)
-   - [Machine Learning](#machine-learning)
-5. [References](#references)
+## Level 1 – Launch & Basics
 
-## Introduction
-BigQuery is a managed, serverless data warehouse product by Google, offering scalable analysis over large quantities of data. It is a Platform as a Service (PaaS) that supports querying using a dialect of SQL. It also has built-in machine learning capabilities. BigQuery was announced in May 2010 and made generally available in November 2011.
+### 1. **Setup**
+```python
+from google.cloud import bigquery
 
-```mermaid
-graph TD
-    A[BigQuery] --> B[Serverless Data Warehouse]
-    A --> C[SQL Dialect]
-    A --> D[Machine Learning Built-in]
-    B --> E[Scalable Analysis]
-    E --> F[Large Data Quantities]
+client = bigquery.Client(project="my-project")
 ```
 
-## History
-BigQuery originated from Google's internal Dremel technology, which enabled quick queries across trillions of rows of data. The product was originally announced in May 2010 at Google I/O. Initially, it was only usable by a limited number of external early adopters due to limitations on the API. However, after the product proved its potential, it was released for limited availability in 2011 and general availability in 2012. After general availability, BigQuery found success among a broad range of customers, including airlines, insurance, and retail organizations.
+### 2. **Basic Queries**
+```python
+query = """
+    SELECT name, COUNT(*) as count
+    FROM `my-project.dataset.table`
+    GROUP BY name
+    LIMIT 10
+"""
 
-```mermaid
-timeline
-    title BigQuery Timeline
-    2010 : Announced at Google I/O
-    2011 : Limited Availability
-    2012 : General Availability
-    2012+ : Adoption by Airlines, Insurance, Retail
+results = client.query(query)
+for row in results:
+    print(row.name, row.count)
 ```
 
-## Design
-BigQuery requires all requests to be authenticated, supporting a number of Google-proprietary mechanisms as well as OAuth.
+### 3. **Load Data**
+```python
+job_config = bigquery.LoadJobConfig(
+    source_format=bigquery.SourceFormat.CSV,
+    skip_leading_rows=1,
+    autodetect=True
+)
 
-```mermaid
-graph LR
-    A[User Request] --> B[Authentication]
-    B --> C[OAuth / Google Mechanisms]
-    C --> D[BigQuery Processing]
+with open("data.csv", "rb") as source_file:
+    job = client.load_table_from_file(
+        source_file,
+        "my-project.dataset.table",
+        job_config=job_config
+    )
+job.result()
 ```
 
-## Features
+## Level 2 – Production Patterns
 
-### Managing Data
-Create and delete objects such as tables, views, and user-defined functions. Import data from Google Storage in formats such as CSV, Parquet, Avro or JSON.
-
-```mermaid
-graph TD
-    A[Managing Data] --> B[Create/Delete Objects]
-    B --> C[Tables]
-    B --> D[Views]
-    B --> E[User-Defined Functions]
-    A --> F[Import Data]
-    F --> G[Google Storage]
-    G --> H[CSV]
-    G --> I[Parquet]
-    G --> J[Avro]
-    G --> K[JSON]
+### Partitioning
+```sql
+CREATE TABLE `my-project.dataset.events`
+(
+    event_date DATE,
+    event_id STRING,
+    value FLOAT64
+)
+PARTITION BY event_date
+CLUSTER BY event_id;
 ```
 
-### Query
-Queries are expressed in a SQL dialect and the results are returned in JSON with a maximum reply length of approximately 128 MB, or an unlimited size when large query results are enabled.
-
-```mermaid
-graph LR
-    A[Query Input] --> B[SQL Dialect]
-    B --> C[Processing]
-    C --> D[Results in JSON]
-    D --> E[Max 128 MB or Unlimited]
+### BigQuery ML
+```sql
+CREATE MODEL `my-project.dataset.churn_model`
+OPTIONS(model_type='logistic_reg') AS
+SELECT age, tenure, churned
+FROM `my-project.dataset.customers`;
 ```
 
-### Integration
-BigQuery can be used from Google Apps Script (e.g. as a bound script in Google Docs), or any language that can work with its REST API or client libraries.
+## Level 3 – Architect Playbook
 
-```mermaid
-graph TD
-    A[Integration] --> B[Google Apps Script]
-    B --> C[Bound Script in Google Docs]
-    A --> D[REST API]
-    A --> E[Client Libraries]
-    E --> F[Any Language]
+### External Tables
+```sql
+CREATE EXTERNAL TABLE `my-project.dataset.external`
+OPTIONS (
+    format = 'PARQUET',
+    uris = ['gs://bucket/data/*.parquet']
+);
 ```
 
-### Access Control
-Share datasets with arbitrary individuals, groups, or the world.
+## Ops Cheat Sheet
 
-```mermaid
-graph TD
-    A[Access Control] --> B[Share Datasets]
-    B --> C[Individuals]
-    B --> D[Groups]
-    B --> E[World]
-```
+| Task | Command | Notes |
+| --- | --- | --- |
+| Query | `client.query()` | Run query |
+| Load | `client.load_table_from_file()` | Load data |
+| Export | `client.extract_table()` | Export data |
 
-### Machine Learning
-Create and execute machine learning models using SQL queries.
+## Checklist Before Production
 
-```mermaid
-graph LR
-    A[Machine Learning] --> B[Create Models]
-    B --> C[SQL Queries]
-    C --> D[Execute Models]
-```
-
-## References
-- Official website: cloud.google.com/bigquery
-- Wikipedia: BigQuery
+- [ ] Set up proper dataset organization
+- [ ] Configure partitioning and clustering
+- [ ] Implement proper access controls
+- [ ] Set up cost monitoring
+- [ ] Optimize queries
+- [ ] Set up scheduled queries
+- [ ] Configure data retention
+- [ ] Set up monitoring

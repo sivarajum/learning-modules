@@ -1,153 +1,101 @@
-# Data Pipelines Guide
+# Data Pipelines Guide – Basic → Architect
 
-## Table of Contents
-1. [Introduction](#introduction)
-2. [Concept and Motivation](#concept-and-motivation)
-3. [Design Considerations](#design-considerations)
-   - [Balancing the Stages](#balancing-the-stages)
-   - [Buffering](#buffering)
-   - [Nonlinear Pipelines](#nonlinear-pipelines)
-   - [Dependencies Between Items](#dependencies-between-items)
-4. [Typical Software Implementations](#typical-software-implementations)
-5. [Costs and Drawbacks](#costs-and-drawbacks)
-6. [New Technologies](#new-technologies)
-7. [Key Concepts](#key-concepts)
-   - [ETL Pipelines](#etl-pipelines)
-   - [Streaming Pipelines](#streaming-pipelines)
-   - [Batch Pipelines](#batch-pipelines)
-   - [Orchestration](#orchestration)
+## Level 1 – Launch & Basics
 
-## Introduction
-A data pipeline is a set of data processing elements connected in series, where the output of one element is the input of the next. Elements are often executed in parallel or time-sliced fashion, with buffer storage inserted between.
+### 1. **Simple ETL**
+```python
+# Extract
+data = pd.read_csv("source.csv")
 
-```mermaid
-graph LR
-    A[Input] --> B[Process 1]
-    B --> C[Process 2]
-    C --> D[Process 3]
-    D --> E[Output]
+# Transform
+data_clean = data.dropna().drop_duplicates()
+
+# Load
+data_clean.to_parquet("output.parquet")
 ```
 
-## Concept and Motivation
-Pipelining increases throughput by allowing overlapping execution, similar to an assembly line. Latency remains the same, but more items are processed per unit time.
+### 2. **Airflow Pipeline**
+```python
+from airflow import DAG
+from airflow.operators.python import PythonOperator
 
-```mermaid
-timeline
-    0s : Start Process 1
-    10s : Start Process 2, Finish Process 1
-    20s : Start Process 3, Finish Process 2
-    30s : Finish Process 3
+def extract():
+    return pd.read_csv("source.csv")
+
+def transform(**context):
+    data = context['ti'].xcom_pull(task_ids='extract')
+    return data.dropna()
+
+def load(**context):
+    data = context['ti'].xcom_pull(task_ids='transform')
+    data.to_parquet("output.parquet")
+
+dag = DAG('etl_pipeline')
+extract_task = PythonOperator(task_id='extract', python_callable=extract, dag=dag)
+transform_task = PythonOperator(task_id='transform', python_callable=transform, dag=dag)
+load_task = PythonOperator(task_id='load', python_callable=load, dag=dag)
+
+extract_task >> transform_task >> load_task
 ```
 
-## Design Considerations
+## Level 2 – Production Patterns
 
-### Balancing the Stages
-Balance work and resources so all stages take the same time to complete. Uneven stages reduce throughput.
+### Streaming Pipeline
+```python
+from pyspark.sql import SparkSession
 
-```mermaid
-graph TD
-    A[Stage 1: 20 min] --> B[Stage 2: 10 min]
-    B --> C[Stage 3: 15 min]
-    D[Balanced: 15 min each] --> E[Higher Throughput]
+spark = SparkSession.builder.appName("Streaming").getOrCreate()
+
+df = spark.readStream \
+    .format("kafka") \
+    .option("kafka.bootstrap.servers", "localhost:9092") \
+    .option("subscribe", "topic") \
+    .load()
+
+query = df.writeStream \
+    .format("parquet") \
+    .option("path", "output/") \
+    .start()
 ```
 
-### Buffering
-Buffers handle irregularities in processing times or rates. FIFO queues prevent stalls.
-
-```mermaid
-graph TD
-    A[Stage A] --> B[Buffer]
-    B --> C[Stage B]
-    D[Variable Times] --> B
+### Error Handling
+```python
+try:
+    process_data()
+except Exception as e:
+    logger.error(f"Error: {e}")
+    send_to_dlq(data, error=str(e))
 ```
 
-### Nonlinear Pipelines
-Multiple processing elements for slow stages, with shared input/output buffers.
+## Level 3 – Architect Playbook
 
-```mermaid
-graph TD
-    A[Input Buffer] --> B[Element 1]
-    A --> C[Element 2]
-    B --> D[Output Buffer]
-    C --> D
+### Medallion Architecture
+```python
+# Bronze: Raw data
+bronze_df = spark.read.format("json").load("bronze/")
+
+# Silver: Cleaned
+silver_df = bronze_df.dropna().drop_duplicates()
+
+# Gold: Aggregated
+gold_df = silver_df.groupBy("category").agg(sum("amount"))
 ```
 
-### Dependencies Between Items
-Handle conflicts where processing one item depends on another. Strategies: stalling, reordering, guess-and-backtrack.
+## Ops Cheat Sheet
 
-```mermaid
-graph TD
-    A[Item Y depends on X] --> B[Stall]
-    A --> C[Reorder]
-    A --> D[Guess and Backtrack]
-```
+| Task | Tool | Notes |
+| --- | --- | --- |
+| Orchestrate | Airflow, Prefect | Schedule pipelines |
+| Process | Spark, Pandas | Transform data |
+| Monitor | Airflow UI, logs | Track execution |
 
-## Typical Software Implementations
-Use CPU scheduling, data structures. Unix pipes, thread pools, coroutines.
+## Checklist Before Production
 
-```mermaid
-graph TD
-    A[Unix Pipes] --> B[Serial Execution]
-    C[Thread Pools] --> D[Parallel Execution]
-    E[Coroutines] --> F[Cooperative Multitasking]
-```
-
-## Costs and Drawbacks
-Requires more resources, increases latency, complexity for dependencies.
-
-```mermaid
-graph TD
-    A[Costs] --> B[More Resources]
-    A --> C[Increased Latency]
-    A --> D[Complexity]
-```
-
-## New Technologies
-Distributed processing with Hadoop, Spark handles big data pipelines.
-
-```mermaid
-graph TD
-    A[Big Data] --> B[Hadoop]
-    A --> C[Apache Spark]
-    B --> D[Efficient Pipelines]
-    C --> D
-```
-
-## Key Concepts
-
-### ETL Pipelines
-Extract, transform, load data from sources to targets.
-
-```mermaid
-graph LR
-    A[Extract] --> B[Transform]
-    B --> C[Load]
-```
-
-### Streaming Pipelines
-Process data in real-time as it arrives.
-
-```mermaid
-graph LR
-    A[Stream Input] --> B[Real-time Processing]
-    B --> C[Output]
-```
-
-### Batch Pipelines
-Process data in batches at scheduled intervals.
-
-```mermaid
-graph LR
-    A[Batch Input] --> B[Scheduled Processing]
-    B --> C[Output]
-```
-
-### Orchestration
-Manage and coordinate pipeline execution, dependencies, scheduling.
-
-```mermaid
-graph TD
-    A[Orchestrator] --> B[Schedule Tasks]
-    A --> C[Handle Dependencies]
-    A --> D[Monitor Execution]
-```
+- [ ] Implement idempotency
+- [ ] Set up error handling
+- [ ] Configure monitoring
+- [ ] Implement data quality checks
+- [ ] Set up alerting
+- [ ] Optimize performance
+- [ ] Test thoroughly
+- [ ] Document pipeline

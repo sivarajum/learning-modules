@@ -1,3 +1,49 @@
+# AutoML Interview Questions and Answers
+
+## Beginner
+
+### Q1: What is AutoML and what problems does it solve?
+**Answer:** AutoML is a set of managed services that automate model selection, training, and tuning for common ML tasks (vision, NLP, tabular, translation, video). It lowers the barrier for teams without deep ML expertise and accelerates prototyping while providing managed infra and evaluation.
+
+### Q2: What data do you need for AutoML Vision classification?
+**Answer:** Labeled images in GCS with sufficient examples per class (hundreds+ ideally), balanced across classes. You define train/validation/test splits (or let AutoML split). Higher quality labels → better models.
+
+### Q3: When would you choose batch prediction over online prediction?
+**Answer:** For high-volume, non-interactive workloads where latency is not critical and cost efficiency is important. Batch writes results to GCS/BQ; online is for low-latency interactive use.
+
+## Intermediate
+
+### Q4: How do you control data leakage in AutoML training?
+**Answer:** Ensure proper splits (train/val/test), stratify if needed, avoid future data in training, and keep identical entities in the same split. For time-based data (Tables), use temporal splits.
+
+### Q5: How do you handle class imbalance in AutoML Vision/NLP?
+**Answer:** Collect more samples for minority classes, use augmentation where allowed, and monitor per-class precision/recall. Consider adjusting thresholds per class after evaluation.
+
+### Q6: How do you monitor models after deployment?
+**Answer:** Track prediction distribution vs training data (drift), latency, error rates, and per-class performance. Re-evaluate periodically, set alerts, and retrain on fresh labeled data.
+
+### Q7: What are typical latency expectations for AutoML online predictions?
+**Answer:** Tens to low hundreds of milliseconds depending on model type and region. Use batch for heavy workloads; place endpoints close to callers.
+
+## Advanced
+
+### Q8: Describe a governance model for AutoML in production.
+**Answer:** Version datasets and models; maintain model cards; restrict IAM; enforce data residency; use audit logs; VPC-SC/CMEK where applicable; approval workflow for deploys; monitoring and retrain cadence defined.
+
+### Q9: How do you integrate AutoML into a CI/CD pipeline?
+**Answer:** Automate data validation → train → evaluate → compare to baseline → register → canary deploy → monitor. Use Vertex Pipelines/Cloud Build; gate on metrics; allow rollback of endpoints or batch jobs.
+
+### Q10: What are limitations/tradeoffs of AutoML vs custom training?
+**Answer:** Less algorithmic control, constrained feature engineering, potential higher costs for large/complex tasks, limited model interpretability in some cases. Good for speed; custom is better for bespoke architectures or extreme scale.
+
+## Code Snippet: Batch Prediction
+```bash
+gcloud ai batch-predictions create \
+  --model=<MODEL_ID> \
+  --region=us-central1 \
+  --gcs-source=gs://bucket/input.jsonl \
+  --gcs-destination=gs://bucket/output/
+```
 # AutoML Interview Questions & Answers
 
 ## Beginner Level Questions

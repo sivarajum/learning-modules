@@ -6,7 +6,7 @@ POC-14 is a comprehensive technology reference guide that consolidates all the t
 
 ## Structure
 
-The TechStack is organized into 9 main categories, each containing specific technologies with three standardized documentation files:
+The TechStack is organized into 9 main categories, each containing specific technologies with five standardized documentation files. Added layers: cross-tech Learning Tracks, Projects (starter/intermediate/capstone), Mastery (quizzes/scenarios/flashcards), Comparisons, Retention, Observability.
 
 ### 📁 Category Structure
 ```
@@ -28,22 +28,22 @@ The TechStack is organized into 9 main categories, each containing specific tech
 └── Tools/
 ```
 
-### 📄 File Types
+### 📄 File Types (standardized)
 
-#### 1. what.md
-- **Purpose**: Comprehensive technical documentation
-- **Content**: End-to-end explanations, bullet points, comparisons, use cases, pros/cons, architecture details
-- **Style**: Technical reference with practical examples
+1) **what.md** — Conceptual guide (beginner → advanced) with use cases, pros/cons, architecture  
+2) **Visual.md** — Architecture/data flow diagrams (Mermaid) with explanations  
+3) **Interview.md** — Q&A across levels with code and practical scenarios  
+4) **guide.md** — Practical, code-heavy playbook (Level 1/2/3, Ops cheat sheet, architecture, production checklist)  
+5) **roadmap.md** — Actionable learning path (week-by-week, daily tasks, milestones, resources)  
 
-#### 2. Visual.md
-- **Purpose**: Visual learning and architecture understanding
-- **Content**: Mermaid diagrams, flowcharts, architecture visualizations, data flows
-- **Style**: Diagram-heavy with explanatory text
-
-#### 3. Interview.md
-- **Purpose**: Interview preparation and knowledge assessment
-- **Content**: Curated list of interview questions, from basic to advanced, with detailed answers
-- **Style**: Q&A format with explanations and code examples
+### 🛣️ Learning Layers
+- **LearningTracks/**: role-based, cross-tech tracks (Data Engineer GCP, Backend GCP, MLOps/LLMOps, DevOps Full, Data Engineering).
+- **Projects/**: starter (30–60m), intermediate (half-day), capstone (1–2 days) per track + integrated capstones.
+- **Mastery/**: quizzes, scenarios, flashcards (Anki-ready) per tech.
+- **Comparisons/**: decision guides (compute/storage/processing/CI/CD/etc.).
+- **Retention/**: spaced review + daily drills templates.
+- **Observability/**: rubrics and progress tracking templates.
+- **_shared/**: reusable components for interactive HTML demos.
 
 ## Categories Overview
 
@@ -140,22 +140,15 @@ Development environments, libraries, version control
 | Databases | 5 technologies | Medium | ⭐⭐ |
 | Tools | 8 technologies | Medium | ⭐⭐ |
 
-## Implementation Strategy
-
-### Phase 1: Foundation (High Priority Categories)
-1. **DevOps** - Containerization and orchestration fundamentals
-2. **DataEngineering** - Data processing and pipeline technologies
-3. **GCP** - Cloud platform and services
-4. **AI-ML** - Machine learning frameworks and tools
-
-### Phase 2: Advanced Topics (Medium Priority Categories)
-5. **Gen-AI** - Generative AI and LLM technologies
-6. **Frontend** - User interface and visualization
-7. **Backend** - Server-side development
-8. **Databases** - Data storage and retrieval
-
-### Phase 3: Tools & Utilities (Supporting Categories)
-9. **Tools** - Development and productivity tools
+## Navigation
+- Tracks overview: `LearningTracks/README.md` and `LEARNING_PATHS.md`
+- Track details: `LearningTracks/<Track>/track.md`
+- Projects: `Projects/` (starter/intermediate/capstone, integrated)
+- Mastery: `Mastery/` (quiz/scenarios/flashcards)
+- Comparisons: `Comparisons/`
+- Retention: `Retention/`
+- Observability: `Observability/`
+- Interactive demos: `*/interactive-*.html` (shared styling in `_shared/components.html`)
 
 ## Learning Objectives
 

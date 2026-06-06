@@ -34,11 +34,25 @@ jupyter notebook
 
 ## Repository Structure
 ```
-├── notebooks/          # Jupyter notebooks for each project
-├── data/              # Sample datasets
-├── models/            # Trained model artifacts
-├── src/               # Utility functions
-└── README.md          # This file
+01-ML-Fundamentals/
+├── 01-iris-classification/      # Iris classification mini-project
+│   ├── iris_classifier.py       # Main implementation
+│   ├── iris_classification.ipynb# Notebook walkthrough
+│   ├── test_iris_classifier.py  # Unit tests
+│   └── README.md                # Project-level guide
+├── 02-movie-recommendation/     # Movie recommendation mini-project
+│   ├── recommendation_system.py # Main implementation
+│   ├── test_recommendation_system.py
+│   └── README.md
+├── 03-sentiment-analysis/       # Sentiment analysis mini-project
+│   ├── sentiment_analysis.py    # Main implementation
+│   ├── test_sentiment_analysis.py
+│   └── README.md
+├── ml_fundamentals_guide.md     # Conceptual ML fundamentals guide
+├── EXECUTIVE_SUMMARY.md         # High-level status and metrics
+├── README_COMPLETE.md           # Master detailed README
+├── requirements.txt             # Project dependencies
+└── README.md                    # This file (overview)
 ```
 
 ## Learning Outcomes
@@ -46,6 +60,9 @@ jupyter notebook
 - Data preprocessing and feature engineering
 - Model evaluation and validation techniques
 - Python ML ecosystem proficiency
+
+## Reference Docs
+- Official scikit-learn docs: https://scikit-learn.org/stable/
 
 ## Next Steps
 Use these projects as foundation for more advanced ML implementations in subsequent POCs.

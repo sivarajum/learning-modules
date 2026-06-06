@@ -1,115 +1,92 @@
-# LLMOps Guide
+# LLMOps Guide – Basic → Architect
 
-## Table of Contents
-1. [Introduction](#introduction)
-2. [Definition](#definition)
-3. [History](#history)
-4. [Architecture](#architecture)
-5. [Goals](#goals)
-6. [Practices](#practices)
-7. [Tools](#tools)
+## Level 1 – Launch & Basics
 
-## Introduction
-LLMOps (Large Language Model Operations) is a subset of MLOps focused on deploying and maintaining large language models in production, bridging ML development and operations for LLMs.
+### 1. **Model Deployment**
+```python
+from fastapi import FastAPI
+import openai
 
-```mermaid
-graph TD
-    A[LLMOps] --> B[ML Development]
-    A --> C[DevOps]
-    A --> D[Data Engineering]
-    B --> E[LLM Training]
-    C --> F[Deployment]
-    D --> G[Data Pipelines]
+app = FastAPI()
+
+@app.post("/chat")
+def chat(message: str):
+    response = openai.ChatCompletion.create(
+        model="gpt-4",
+        messages=[{"role": "user", "content": message}]
+    )
+    return {"response": response.choices[0].message.content}
 ```
 
-## Definition
-LLMOps encompasses best practices for end-to-end lifecycle of LLMs: conceptualization, implementation, monitoring, deployment, scalability, emphasizing CI/CD, reproducibility, versioning, collaboration.
+### 2. **Prompt Management**
+```python
+prompts = {
+    "summarize": "Summarize the following text: {text}",
+    "translate": "Translate to {language}: {text}"
+}
 
-```mermaid
-mindmap
-  root((LLMOps Definition))
-    Best Practices
-    Concepts
-    Development Culture
-    End-to-End Lifecycle
-    CI/CD Automation
-    Workflow Orchestration
-    Reproducibility
-    Versioning
-    Collaboration
-    Continuous Training
-    Monitoring
-    Feedback Loops
+def get_prompt(task, **kwargs):
+    return prompts[task].format(**kwargs)
 ```
 
-## History
-Evolved from MLOps challenges highlighted in 2015, with growth in ML pilots, leading to solutions for productionizing LLMs, market projected to grow significantly.
+## Level 2 – Production Patterns
 
-```mermaid
-timeline
-    title LLMOps History
-    2015 : ML Challenges Identified
-    2017-2018 : ML Pilots Double
-    2018-2020 : ML Growth Continues
-    2020s : LLMOps Gains Traction
-    2024 : Market Size USD 2B+
-    2030 : Projected USD 16B+
+### RAG System
+```python
+from langchain.vectorstores import Chroma
+from langchain.chains import RetrievalQA
+
+vectorstore = Chroma.from_documents(documents, embeddings)
+qa = RetrievalQA.from_chain_type(
+    llm=llm,
+    retriever=vectorstore.as_retriever()
+)
 ```
 
-## Architecture
-LLM systems include data collection, processing, feature engineering, labeling, model design, training, deployment, monitoring, interconnected for scalability.
+### Model Monitoring
+```python
+import wandb
 
-```mermaid
-flowchart TD
-    A[Data Collection] --> B[Data Processing]
-    B --> C[Feature Engineering]
-    C --> D[Data Labeling]
-    D --> E[Model Design]
-    E --> F[Model Training]
-    F --> G[Endpoint Deployment]
-    G --> H[Endpoint Monitoring]
-    H --> A
+wandb.init(project="llm-monitoring")
+
+wandb.log({
+    "prediction": prediction,
+    "ground_truth": true_value,
+    "latency": latency,
+    "cost": cost
+})
 ```
 
-## Goals
-Deployment automation, reproducibility, diagnostics, governance, scalability, collaboration, business uses, monitoring for LLMs.
+## Level 3 – Architect Playbook
 
-```mermaid
-graph LR
-    A[LLMOps Goals] --> B[Deployment & Automation]
-    A --> C[Reproducibility]
-    A --> D[Diagnostics]
-    A --> E[Governance]
-    A --> F[Scalability]
-    A --> G[Collaboration]
-    A --> H[Business Uses]
-    A --> I[Monitoring]
+### Agent Systems
+```python
+from langchain.agents import initialize_agent
+
+agent = initialize_agent(
+    tools,
+    llm,
+    agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION
+)
+
+result = agent.run("What is the weather?")
 ```
 
-## Practices
-CI/CD for LLMs, workflow orchestration, versioning of data/model/code, continuous training/evaluation, metadata tracking, logging, feedback loops.
+## Ops Cheat Sheet
 
-```mermaid
-stateDiagram-v2
-    [*] --> Development
-    Development --> CI/CD
-    CI/CD --> Deployment
-    Deployment --> Monitoring
-    Monitoring --> Feedback
-    Feedback --> Development
-    note right of CI/CD : Automation
-    note right of Monitoring : Logging
-```
+| Task | Tool | Notes |
+| --- | --- | --- |
+| Deploy | FastAPI, Flask | Serve model |
+| Monitor | W&B, MLflow | Track metrics |
+| Test | pytest | Test system |
 
-## Tools
-Platforms for LLMOps include data science platforms, analytical engines, orchestration tools for model/data movement.
+## Checklist Before Production
 
-```mermaid
-graph TD
-    A[LLMOps Tools] --> B[Data Science Platforms]
-    A --> C[Analytical Engines]
-    A --> D[Orchestration Tools]
-    B --> E[Model Construction]
-    C --> F[Computations]
-    D --> G[Model Movement]
-```
+- [ ] Set up proper prompt management
+- [ ] Implement RAG if needed
+- [ ] Set up monitoring
+- [ ] Configure cost tracking
+- [ ] Implement error handling
+- [ ] Set up rate limiting
+- [ ] Test thoroughly
+- [ ] Document system
